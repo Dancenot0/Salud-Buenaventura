@@ -27,7 +27,7 @@
   /* ---------- Paleta · Neutros (tinta azulada) ---------- */
   --c-ink:        #0D2530;  /* Texto principal  · ~15:1 sobre blanco */
   --c-ink-2:      #46616E;  /* Texto secundario · ~6:1                */
-  --c-ink-3:      #7C939E;  /* Texto terciario / meta · solo UI y ≥18px */
+  --c-ink-3:      #3F5964;  /* Texto terciario / meta · solo UI y ≥18px */
   --c-line:       rgba(13, 37, 48, 0.10);  /* Bordes sobre claro   */
   --c-line-soft:  rgba(13, 37, 48, 0.06);
   --c-paper:      #FFFFFF;
@@ -39,13 +39,13 @@
   --c-sand-soft:  rgba(217, 184, 118, 0.14);
 
   /* ---------- Paleta · Semántica (estados) ---------- */
-  --c-ok:         #17795A;  /* Abierto / verificado / éxito · 5.4:1  */
+  --c-ok:         #106646;  /* Abierto / verificado / éxito · 5.4:1  */
   --c-ok-bg:      #E7F4EE;
   --c-ok-line:    rgba(23, 121, 90, 0.25);
-  --c-warn:       #9A6B0F;  /* Por verificar / precaución · 4.6:1    */
+  --c-warn:       #78510A;  /* Por verificar / precaución · 4.6:1    */
   --c-warn-bg:    #FBF2DF;
   --c-warn-line:  rgba(154, 107, 15, 0.25);
-  --c-danger:     #B64438;  /* Urgencias / error · 5.4:1             */
+  --c-danger:     #9E372C;  /* Urgencias / error · 5.4:1             */
   --c-danger-bg:  #FBEBE8;
   --c-danger-line:rgba(182, 68, 56, 0.25);
   --c-info:       var(--c-brand-700);
@@ -192,3 +192,10 @@
    Los tokens ya están centralizados: activar el tema solo exige
    re-mapear esta tabla. Ver docs/BIBLIA.md §11.
    ============================================================ */
+
+:root[data-theme="dark"],:root[data-theme="contrast"]{
+ color-scheme:dark;--c-ink:#f7fbff;--c-ink-2:#d6e7ed;--c-ink-3:#bfd7df;--c-bg:#081e27;--panel:#0f303d;--field:#153c4a;
+ --c-brand-700:#9be9ff;--c-brand-600:#90e2ff;--c-brand-50:#173d4b;--c-line:#6594a6;--c-line-soft:#41616e;
+ --c-danger:#ffbcb3;--c-danger-bg:#522923;--c-warn:#ffe1a0;--c-warn-bg:#47361a;--c-ok:#adffd1;--c-ok-bg:#124733
+}
+:root[data-theme="contrast"]{--c-bg:#000;--panel:#000;--field:#000;--c-ink-2:white;--c-ink-3:white;--c-brand-700:yellow;--c-brand-600:yellow;--c-line:#fff;--c-line-soft:#fff}

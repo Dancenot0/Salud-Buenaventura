@@ -7,6 +7,7 @@
   <meta name="description" content="Sistema de diseño de Salud Buenaventura: tokens, glassmorphism, tipografía, componentes, movimiento, accesibilidad y arquitectura.">
   <meta name="theme-color" content="#F4F8F9">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script src="js/core/tema.js"></script>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
@@ -21,6 +22,7 @@
     .tree b { color: var(--c-brand-700); font-weight: 600; }
     .tree i { color: var(--c-ink-3); font-style: normal; }
   </style>
+  <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body data-page="">
 
@@ -36,6 +38,7 @@
   <div id="sb-header"></div>
 
   <main id="contenido" class="page-body">
+    <noscript><p class="container">Active JavaScript para consultar las fichas. <a class="link" href="urgencias.html">Ir a emergencias</a></p></noscript>
 
     <section class="page-head">
       <div class="container">
@@ -95,7 +98,7 @@
               <p class="lead">
                 Paleta Azul-Pacífico: evoca el océano y la confianza institucional sanitaria.
                 Un acento arena de uso esporádico y semánticos estrictos para estados.
-                Todos los pares texto/fondo cumplen contraste AA (verificados en §10).
+                La meta de contraste es AA. Cada tema requiere pruebas de lectura.
               </p>
               <div id="ds-paletas"></div>
               <div class="alert alert--info">
@@ -385,23 +388,23 @@
               <p class="eyebrow">Inclusión</p>
               <h2 class="h2">Accesibilidad (WCAG 2.2 AA)</h2>
               <p class="lead">La población objetivo incluye personas con baja alfabetización digital y conectividad limitada: la accesibilidad no es un extra, es el producto.</p>
-              <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--sp-4)">
+              <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--sp-4)">
                 <div class="card">
-                  <h3 class="h3" style="font-size:1rem;margin-bottom:var(--sp-3)">Contraste verificado</h3>
+                  <h3 class="h3" style="font-size:1rem;margin-bottom:var(--sp-3)">Contraste objetivo</h3>
                   <div class="table-wrap">
                     <table class="table">
                       <tbody>
-                        <tr><td>Tinta sobre papel</td><td><b>15.2 : 1</b> ✓ AAA</td></tr>
-                        <tr><td>Secundaria sobre papel</td><td><b>6.1 : 1</b> ✓ AA</td></tr>
-                        <tr><td>Blanco sobre --c-brand-600</td><td><b>5.6 : 1</b> ✓ AA</td></tr>
-                        <tr><td>--c-ok sobre --c-ok-bg</td><td><b>4.9 : 1</b> ✓ AA</td></tr>
-                        <tr><td>--c-danger sobre --c-danger-bg</td><td><b>5.1 : 1</b> ✓ AA</td></tr>
+                        <tr><td>Tinta sobre papel</td><td>≥ 4,5 a 1</td></tr>
+                        <tr><td>Secundaria sobre papel</td><td>≥ 4,5 a 1</td></tr>
+                        <tr><td>Blanco sobre --c-brand-600</td><td>≥ 4,5 a 1</td></tr>
+                        <tr><td>--c-ok sobre --c-ok-bg</td><td>≥ 4,5 a 1</td></tr>
+                        <tr><td>--c-danger sobre --c-danger-bg</td><td>≥ 4,5 a 1</td></tr>
                       </tbody>
                     </table>
                   </div>
                 </div>
                 <div class="card">
-                  <h3 class="h3" style="font-size:1rem;margin-bottom:var(--sp-3)">Checklist implementado</h3>
+                  <h3 class="h3" style="font-size:1rem;margin-bottom:var(--sp-3)">Criterios de revisión</h3>
                   <ul class="checklist">
                     <li><span data-icon="check-circle" data-icon-size="17"></span> Skip-link y navegación por teclado completa.</li>
                     <li><span data-icon="check-circle" data-icon-size="17"></span> <code>:focus-visible</code> con anillo doble (blanco + marca).</li>
@@ -423,7 +426,7 @@
               <h2 class="h2">Arquitectura del proyecto</h2>
               <p class="lead">
                 HTML semántico + CSS en capas (tokens → base → componentes → páginas) + JavaScript
-                vanilla modular. Sin build obligatorio: se abre con doble clic o cualquier servidor estático.
+                vanilla modular. Node.js y SQLite gestionan las publicaciones. Inicie el servidor con npm start.
               </p>
               <div class="tree">
 <b>salud-buenaventura/</b>
@@ -440,7 +443,7 @@
 │   ├── components.css      <i>· biblioteca de componentes</i>
 │   └── pages.css           <i>· estilos exclusivos por página</i>
 ├── <b>js/</b>
-│   ├── data/datos.js       <i>· directorio centralizado (mock de API)</i>
+│   ├── data/datos.js       <i>· referencias iniciales y muestra</i>
 │   ├── core/iconos.js      <i>· set SVG propio</i>
 │   ├── core/utils.js       <i>· DOM, horarios en vivo, toast, URL</i>
 │   ├── core/render.js      <i>· marcadores compartidos de fichas</i>
@@ -454,10 +457,10 @@
               <h3 class="ds-sub">Flujo de datos</h3>
               <div class="card">
                 <ol class="mini-steps">
-                  <li><span><b>datos.js expone window.SBData</b><span>Modelo central: ips, servicios, trámites, líneas, rutas y avisos. En producción se sustituye por fetch a una API manteniendo el mismo contrato.</span></span></li>
+                  <li><span><b>datos.js expone window.SBData</b><span>Modelo central: ips, servicios, trámites, líneas, rutas y avisos. El servidor aporta el catálogo público antes de la primera consulta.</span></span></li>
                   <li><span><b>chrome.js hidrata la página</b><span>Inyecta header/footer, marca el enlace activo, hidrata iconos estáticos y dispara el evento <code>sb:ready</code>.</span></span></li>
                   <li><span><b>El controlador de página escucha sb:ready</b><span>Lee parámetros de URL, filtra SBData y renderiza con SBRender (fichas) o plantillas locales.</span></span></li>
-                  <li><span><b>El estado vive en la URL</b><span>q, tipo, zona, serv, urg y ver se sincronizan con history.replaceState: toda vista filtrada es compartible y recargable.</span></span></li>
+                  <li><span><b>El estado vive en la URL</b><span>Los filtros estructurados se pueden compartir. El texto libre es temporal.</span></span></li>
                 </ol>
               </div>
 
@@ -467,10 +470,10 @@
                   <table class="table">
                     <thead><tr><th>Recurso</th><th>Presupuesto</th><th>Estado</th></tr></thead>
                     <tbody>
-                      <tr><td>Peticiones externas (CDN, fuentes, analytics)</td><td>0</td><td><span class="badge badge--ok">Cumplido</span></td></tr>
-                      <tr><td>CSS total (4 archivos, sin minificar)</td><td>&lt; 90 KB</td><td><span class="badge badge--ok">Cumplido</span></td></tr>
-                      <tr><td>JS total (core + datos + páginas)</td><td>&lt; 120 KB</td><td><span class="badge badge--ok">Cumplido</span></td></tr>
-                      <tr><td>Elementos con backdrop-filter por viewport</td><td>≤ 6</td><td><span class="badge badge--ok">Cumplido</span></td></tr>
+                      <tr><td>Peticiones externas en carga inicial</td><td>0</td><td><span class="badge badge--ok">Medir por vista</span></td></tr>
+                      <tr><td>CSS total (4 archivos, sin minificar)</td><td>&lt; 90 KB</td><td><span class="badge badge--ok">Medir por vista</span></td></tr>
+                      <tr><td>JS total (core + datos + páginas)</td><td>&lt; 120 KB</td><td><span class="badge badge--ok">Medir por vista</span></td></tr>
+                      <tr><td>Elementos con backdrop-filter por viewport</td><td>≤ 6</td><td><span class="badge badge--ok">Medir por vista</span></td></tr>
                       <tr><td>Lighthouse Accessibility</td><td>≥ 95</td><td><span class="badge badge--info">A validar en CI</span></td></tr>
                     </tbody>
                   </table>
@@ -488,19 +491,11 @@
   <script src="js/core/iconos.js"></script>
   <script src="js/core/utils.js"></script>
   <script src="js/data/datos.js"></script>
+  <script src="js/core/catalogo.js"></script>
   <script src="js/core/render.js"></script>
   <script src="js/core/chrome.js"></script>
   <script src="js/pages/sistema.js"></script>
-  <script>
-    document.addEventListener("sb:ready", function () {
-      var n = document.getElementById("icon-count");
-      if (n) n.textContent = window.SBIcons.iconNames().length;
-      var demo = document.getElementById("ds-card-demo");
-      if (demo && window.SBData.ips[0]) {
-        demo.innerHTML = window.SBRender.ipsCardHTML(window.SBData.ips[0]);
-        demo.querySelector(".reveal")?.classList.add("is-visible");
-      }
-    });
-  </script>
+  
+<script src="js/core/orientador.js"></script>
 </body>
 </html>

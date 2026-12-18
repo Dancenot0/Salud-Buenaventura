@@ -1,3 +1,7 @@
+# Versión 2 · 14 de diciembre de 2026
+
+Consulte la [arquitectura implementada](entrega/ARQUITECTURA.md) y la [validación](entrega/VALIDACION.md). La especificación vigente prioriza fuentes por campo, ejemplos aislados, hora de Colombia, navegación móvil y publicación con revisión. Las secciones siguientes conservan la línea base histórica de la v1. El panel se adelanta al semestre. No se atribuye conformidad AA sin validación manual.
+
 # BIBLIA DE INGENIERÍA Y DISEÑO — Salud Buenaventura
 
 > **Versión 1.0 · Septiembre 2026**

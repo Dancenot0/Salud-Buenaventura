@@ -7,10 +7,12 @@
   <meta name="description" content="Formulación del prototipo de plataforma digital para la centralización, orientación y gestión de la información de servicios de salud en Buenaventura.">
   <meta name="theme-color" content="#F4F8F9">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script src="js/core/tema.js"></script>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css">
+  <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body data-page="proyecto">
 
@@ -26,6 +28,7 @@
   <div id="sb-header"></div>
 
   <main id="contenido" class="page-body">
+    <noscript><p class="container">Active JavaScript para consultar las fichas. <a class="link" href="urgencias.html">Ir a emergencias</a></p></noscript>
 
     <section class="page-head">
       <div class="container">
@@ -46,6 +49,16 @@
       </div>
     </section>
 
+    <section id="sustentacion" class="container">
+      <div class="card stack">
+       <p class="eyebrow">Demostración en vivo · Universidad del Pacífico</p>
+       <h2 class="h2">Recorrido de sustentación</h2>
+       <div id="tour" class="stack" aria-live="polite"></div>
+       <div class="actions"><button id="prev" class="btn btn--glass">Anterior</button>
+        <button id="next" class="btn btn--primary">Siguiente</button>
+        <button id="full" class="btn btn--glass">Pantalla completa</button></div>
+      </div>
+    </section>
     <!-- Problema y justificación -->
     <section class="section section--tight" style="padding-top:0" aria-label="Problema y justificación">
       <div class="container">
@@ -101,12 +114,12 @@
           <div class="stat">
             <div class="stat__num" data-count="80" data-suffix=" %">0</div>
             <div class="stat__label">De la oferta de servicios centralizada</div>
-            <div class="stat__sub">Meta del producto mínimo viable</div>
+            <div class="stat__sub">Meta propuesta. Falta definir el universo de referencia.</div>
           </div>
           <div class="stat">
             <div class="stat__num" data-count="80" data-suffix=" %">0</div>
             <div class="stat__label">Satisfacción de usabilidad objetivo</div>
-            <div class="stat__sub">En pruebas con usuarios finales</div>
+            <div class="stat__sub">Pendiente de evaluación con usuarios</div>
           </div>
           <div class="stat">
             <div class="stat__num" data-count="12" data-suffix=" sem">0</div>
@@ -122,7 +135,7 @@
       <div class="container">
         <div class="section-head reveal">
           <p class="eyebrow">Metodología híbrida · Ágil + Tradicional</p>
-          <h2 class="h2">Cuatro fases, doce semanas</h2>
+          <h2 class="h2">Cuatro fases previstas en doce semanas</h2>
           <p class="lead" style="font-size:1.05rem">
             Planificación predictiva para el alcance y los hitos; sprints iterativos con historias de
             usuario, revisiones y retrospectivas para el diseño y la implementación.
@@ -190,14 +203,14 @@
         <div class="card reveal">
           <ul class="checklist" style="gap:var(--sp-4)">
             <li><span data-icon="check-circle" data-icon-size="17"></span><span><b style="color:var(--c-ink)">Fuentes públicas oficiales:</b> datos publicados por las propias instituciones (p. ej. el Hospital Distrital Luis Ablanque de la Plata) y líneas nacionales de emergencia.</span></li>
-            <li><span data-icon="check-circle" data-icon-size="17"></span><span><b style="color:var(--c-ink)">Levantamiento en campo (fase 1):</b> directorio base consolidado con encuestas, entrevistas y verificación directa ante cada institución.</span></li>
-            <li><span data-icon="check-circle" data-icon-size="17"></span><span><b style="color:var(--c-ink)">Trazabilidad:</b> cada ficha publica su estado («Verificado» / «Por verificar») y su fecha de actualización.</span></li>
-            <li><span data-icon="check-circle" data-icon-size="17"></span><span><b style="color:var(--c-ink)">Minimización de datos:</b> la plataforma no solicita ni almacena datos personales de los ciudadanos (Ley 1581 de 2012).</span></li>
+            <li><span data-icon="check-circle" data-icon-size="17"></span><span><b style="color:var(--c-ink)">Levantamiento en campo (fase 1):</b> encuestas y entrevistas pendientes de ejecución y análisis.</span></li>
+            <li><span data-icon="check-circle" data-icon-size="17"></span><span><b style="color:var(--c-ink)">Trazabilidad:</b> las referencias parciales identifican su alcance. La publicación completa requiere evidencia y aprobación independiente.</span></li>
+            <li><span data-icon="check-circle" data-icon-size="17"></span><span><b style="color:var(--c-ink)">Minimización de datos:</b> la consulta es libre. El registro opcional mediante Google conserva una huella del identificador y la fecha de alta. El nombre de pila se utiliza durante la sesión.</span></li>
             <li><span data-icon="check-circle" data-icon-size="17"></span><span><b style="color:var(--c-ink)">Ciclo de reporte:</b> los ciudadanos e instituciones pueden reportar datos desactualizados; los reportes alimentan la verificación periódica.</span></li>
           </ul>
           <div class="alert alert--warn" style="margin-top:var(--sp-6)">
             <span data-icon="alert-triangle" data-icon-size="20"></span>
-            <span>Las fichas marcadas «Por verificar» contienen datos ilustrativos del prototipo. En la fase productiva se sustituirán por la información validada con cada institución mediante convenios de reporte.</span>
+            <span>La demostración académica está separada del directorio de consulta. Las jornadas pendientes o canceladas no acreditan disponibilidad.</span>
           </div>
         </div>
       </div>
@@ -221,7 +234,7 @@
                 <tr><td><b>Baja adopción ciudadana</b></td><td>El prototipo no logra el uso esperado ni reduce las barreras.</td><td>Validación temprana con usuarios, diseño centrado en el usuario y estrategias de difusión comunitaria.</td></tr>
                 <tr><td><b>Brecha digital y de conectividad</b></td><td>Exclusión de la población con menor acceso a internet o dispositivos.</td><td>Interfaz ligera (cero dependencias, ~0 peticiones externas), versión de bajo consumo y puntos de acceso asistido.</td></tr>
                 <tr><td><b>Dependencia de datos de terceros</b></td><td>La calidad del servicio depende de la información de las IPS y fuentes públicas.</td><td>Convenios institucionales, validación de fuentes y documentación del origen y fecha de cada dato.</td></tr>
-                <tr><td><b>Sostenibilidad técnica y financiera</b></td><td>Falta de recursos para mantener y evolucionar la plataforma.</td><td>Respaldo institucional, plan de mantenimiento y arquitectura de bajo costo (estática, sin servidores propietarios).</td></tr>
+                <tr><td><b>Sostenibilidad técnica y financiera</b></td><td>Falta de recursos para mantener y evolucionar la plataforma.</td><td>Respaldo institucional, plan de mantenimiento y servidor local con SQLite y copias de seguridad.</td></tr>
                 <tr><td><b>Seguridad y protección de datos</b></td><td>Uso indebido de información o incumplimiento normativo.</td><td>Minimización de datos personales, buenas prácticas de seguridad y cumplimiento de la normativa vigente.</td></tr>
               </tbody>
             </table>
@@ -256,7 +269,7 @@
           <div class="card team-card reveal" style="--d:210ms">
             <span class="team-card__avatar">DE</span>
             <span class="team-card__role">Desarrollo</span>
-            <span class="team-card__desc">Frontend del prototipo, datos centralizados y control de calidad.</span>
+            <span class="team-card__desc">Interfaz, API, SQLite, control de versiones y pruebas.</span>
           </div>
         </div>
         <p class="tiny reveal" style="margin-top:var(--sp-5);text-align:center">
@@ -274,12 +287,10 @@
         </div>
         <div class="card reveal">
           <ul class="stack" style="font-size:var(--fs-sm);color:var(--c-ink-2);line-height:1.65">
-            <li>Banco Mundial. (2024). <i>La salud digital y la transformación de los sistemas de salud</i>.</li>
-            <li>Ministerio de Salud y Protección Social. (2023). <i>Análisis de Situación de Salud (ASIS) del Distrito de Buenaventura 2023</i>.</li>
-            <li>Ministerio de Tecnologías de la Información y las Comunicaciones. (2024). <i>Transformación digital para el sector salud: una apuesta de país</i>.</li>
-            <li>Organización Internacional para las Migraciones. (2024). <i>Acercando los servicios de salud mental a la población de Buenaventura</i>. OIM Colombia.</li>
-            <li>Organización Panamericana de la Salud. (s.f.). <i>Sistemas de información para la salud</i>. OPS/OMS.</li>
-            <li>Universidad del Pacífico. (2021). <i>Crisis y deficiencias en el servicio de salud del Distrito de Buenaventura</i>.</li>
+            <li>Universidad del Pacífico (2026). Formulación de la plataforma. Documento académico del equipo.</li>
+            <li><a class="link" href="https://www.buenaventura.gov.co/articulos/entidades-descentralizadas-del-distrito">Alcaldía Distrital. Entidades descentralizadas y sedes.</a></li>
+            <li><a class="link" href="https://prestadores.minsalud.gov.co/directorio/consultaips.aspx">Ministerio de Salud. Directorio de prestadores.</a></li>
+            <li><a class="link" href="https://www.buenaventura.gov.co/images/multimedia/20260513_secretarios_y_dependencias__actualizado.pdf">Alcaldía Distrital. Secretarios y dependencias, 2026.</a></li>
           </ul>
         </div>
         <div class="cta-panel reveal" style="margin-top:var(--sp-10);padding-block:clamp(2rem,4vw,3rem)">
@@ -298,8 +309,10 @@
   <script src="js/core/iconos.js"></script>
   <script src="js/core/utils.js"></script>
   <script src="js/data/datos.js"></script>
+  <script src="js/core/catalogo.js"></script>
   <script src="js/core/render.js"></script>
   <script src="js/core/chrome.js"></script>
   <script src="js/pages/proyecto.js"></script>
+<script src="js/core/orientador.js"></script>
 </body>
 </html>

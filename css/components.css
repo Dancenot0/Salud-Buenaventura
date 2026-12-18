@@ -612,3 +612,29 @@ a.tag:hover { background: rgba(20,112,139,0.13); transform: translateY(-1px); }
 
 /* Contador animado */
 .stat__num { font-family: var(--font-display); font-weight: var(--fw-bold); letter-spacing: var(--trk-tight); line-height: 1; }
+
+@media(max-width:940px){.nav__actions .nav__desktop-cta{display:none}.nav__inner{justify-content:space-between;gap:.5rem}}
+.nav__burger,.sheet__close{width:44px;height:44px}
+.ips-card__foot,.visual-actions,.sos-strip__nums{flex-wrap:wrap}
+.badge,.btn,.tag{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto}
+main :where(div,article,section,aside,button,span,select,input,form,nav,p,h1,h2,h3,h4){min-width:0;overflow-wrap:anywhere}
+
+.theme{background:var(--c-bg);border:1px solid var(--c-line);border-radius:14px;color:var(--c-ink);font-size:.85rem;padding:6px;min-height:44px}
+.btn,.chip,.nav__link,summary{min-height:44px}
+:is(.chip,.btn,.popular-item,.acc-item,.card,.news-item,.searchbar,.icon-btn,.glass--veil,.nav__burger){backdrop-filter:none;-webkit-backdrop-filter:none}
+.card,.acc-item,.searchbar{background:rgba(255,255,255,.86)}
+.today{font-weight:bold}
+.today::before{content:"Hoy · "}
+@media(max-width:1120px){.nav__links,.nav__actions .nav__desktop-cta{display:none}.nav__burger{display:inline-flex}.nav__inner{justify-content:space-between;gap:.4rem}}
+@media(max-width:470px){.brand__name{font-size:.85rem}.nav__inner .brand{gap:.4rem;flex-shrink:1}.brand__name strong{display:block}.nav__actions{gap:4px}.brand__mark{width:31px;height:31px}.theme{max-width:85px}.nav__inner{padding-inline:10px}.sheet__panel{padding:1rem}}
+:is([data-theme=dark],[data-theme=contrast]) .ambient{display:none}
+:is([data-theme=dark],[data-theme=contrast]) :is(.nav,.sheet__panel,.glass,.glass--veil,.glass--chrome,.toolbar,.card,.visual-card,.acc-item,.popular-item,.news-item,.stats-band,.table-wrap,.swatch,.token-row,.dodont__col,dialog,.nav__burger,.sheet__close,.theme){
+ background:var(--panel);border:1px solid var(--c-line-soft);color:var(--c-ink)}
+:is([data-theme=dark],[data-theme=contrast]) :is(.searchbar,.toolbar__row .searchbar,.btn--glass,.btn--ghost,.chip,.tile,.visual-row,.serv-item,.tag,.input,.select,.badge--neutral,.alert,.sheet__link,.nav__link,.sheet__link:hover,.table tr,.table td,.table th,.acc-trigger,.acc-trigger:hover,.glass-demo,.nav__link:hover,.ds-nav a,.token-row:hover,textarea){
+ background:var(--field);color:var(--c-ink);border-color:var(--c-line)}
+:is([data-theme=dark],[data-theme=contrast]) :is(.btn--primary,.chip.is-active,.brand__mark,.step__num,.how-step__num,.team-card__avatar){background:#10617a;color:#fff;border:1px solid currentColor}
+:is([data-theme=dark],[data-theme=contrast]) :is(.btn--danger,.btn--danger-soft){background:#8b2b24;color:white}
+:is([data-theme=dark],[data-theme=contrast]) :is(.alert__title,.table td b,.line-card__num,.route-card h4,.line-card__go,.acc-trigger__chev){color:var(--c-ink)}
+:is([data-theme=dark],[data-theme=contrast]) :focus-visible{outline:3px solid #ffed85}
+[data-theme=contrast] :is(a,button,select,input,summary){outline:1px solid currentColor}

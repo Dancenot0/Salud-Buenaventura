@@ -1,0 +1,21 @@
+{
+  "name": "salud-buenaventura",
+  "version": "2.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/app.mjs",
+    "test": "node --test tests/*.test.mjs && npm --prefix tools test",
+    "ui": "node tools/ui.mjs"
+  },
+  "dependencies": {
+    "compression": "^1.8.2",
+    "esbuild": "^0.28.2",
+    "express": "^5.3.0",
+    "jose": "^6.3.1",
+    "leaflet": "^1.9.4",
+    "qrcode": "^1.5.4"
+  }
+}

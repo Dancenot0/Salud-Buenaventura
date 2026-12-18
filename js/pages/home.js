@@ -23,79 +23,73 @@
   function renderHeroVisual() {
     const host = qs("#hero-visual");
     if (!host) return;
-    const ips = D.ips.find((i) => i.id === "hospital-luis-ablanque") || D.ips[0];
-    const estado = U.estadoAbierto(ips);
-    const abiertas = D.ips.filter((i) => U.estadoAbierto(i).abierto).length;
-
-    host.innerHTML = `
-      <div class="visual-stack">
-        <div class="visual-ghost" aria-hidden="true"></div>
-        <div class="visual-card visual-main">
-          <div class="visual-card__head">
-            <span class="tile tile--danger" aria-hidden="true">${svgIcon("hospital")}</span>
-            <div>
-              <div class="visual-card__name">${esc(ips.nombre)}</div>
-              <div class="visual-card__tipo">${esc(ips.tipo)} · ${esc(ips.nivel)}</div>
-            </div>
-          </div>
-          <div class="visual-rows">
-            <div class="visual-row">${svgIcon("siren", { size: 16 })}<span><b>Urgencias 24 h</b> · todos los días</span></div>
-            <div class="visual-row">${svgIcon("map-pin", { size: 16 })}<span>${esc(ips.direccion)}</span></div>
-            <div class="visual-row">${svgIcon("clock", { size: 16 })}<span>${esc(estado.texto)}</span></div>
-          </div>
-          <div class="visual-actions">
-            <a class="btn btn--primary btn--sm" href="detalle.html?id=${ips.id}">Ver ficha completa</a>
-            <a class="btn btn--glass btn--sm" href="${U.telLink(ips.telefono)}">${svgIcon("phone", { size: 14 })} Llamar</a>
-          </div>
-        </div>
-        <div class="visual-card visual-side">
-          <div class="visual-side__label">Disponibilidad ahora</div>
-          <div class="visual-side__value">${abiertas}<span style="font-size:.9rem;color:var(--c-ink-3);font-weight:500"> / ${D.ips.length}</span></div>
-          <div class="visual-side__hint"><span class="dot dot--ok"></span> instituciones abiertas en este momento</div>
-        </div>
-      </div>`;
+    const count = D.ips.filter((i) => U.aprobado(i)).length;
+    host.innerHTML = `<div class="visual-card stack">
+     <p class="eyebrow">Consulta ciudadana</p><h2 class="h2">Antes de salir</h2>
+     <p>Revise la fuente, los documentos y los horarios de su sede. Confirme el servicio antes de viajar.</p>
+     <a class="btn btn--primary" href="servicios.html">Explorar el directorio</a>
+     <div class="visual-row">${svgIcon("check-circle")}${count} de ${D.ips.length} fichas con revisión completa</div>
+    </div>`;
   }
 
   /* ---------- Servicios más buscados (top por cobertura) ---------- */
   function renderPopulares() {
     const host = qs("#popular-grid");
     if (!host) return;
-    const conteo = {};
-    D.ips.forEach((i) => (i.servicios || []).forEach((s) => { conteo[s] = (conteo[s] || 0) + 1; }));
-    const top = Object.entries(conteo).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const conteo = Object.fromEntries(D.servicios.map((s) => [s.id, 0]));
+    D.ips
+      .filter((i) => U.aprobado(i))
+      .forEach((i) =>
+        (i.servicios || []).forEach((s) => {
+          conteo[s] = (conteo[s] || 0) + 1;
+        }),
+      );
+    const top = Object.entries(conteo)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8);
 
-    host.innerHTML = top.map(([id, n]) => {
-      const s = D.servicioById(id);
-      if (!s) return "";
-      return `<a class="popular-item" href="servicios.html?serv=${encodeURIComponent(id)}">
+    host.innerHTML = top
+      .map(([id, n]) => {
+        const s = D.servicioById(id);
+        if (!s) return "";
+        return `<a class="popular-item" href="servicios.html?serv=${encodeURIComponent(id)}">
         ${svgIcon(s.icono, { size: 19 })}
-        <span>${esc(s.nombre)}<small>Disponible en ${n} ${n === 1 ? "institución" : "instituciones"}</small></span>
+        <span>${esc(s.nombre)}<small>${n ? n + " con revisión vigente" : "Consultar opciones"}</small></span>
       </a>`;
-    }).join("");
+      })
+      .join("");
   }
 
   /* ---------- Instituciones destacadas ---------- */
   function renderDestacadas() {
     const host = qs("#featured-grid");
     if (!host) return;
-    const destacadas = D.ips.filter((i) => i.destacado).slice(0, 3);
+    const destacadas = D.ips
+      .filter((i) => U.vigente(i) || i.estado === "referencia")
+      .sort((a, b) => Number(!!b.destacado) - Number(!!a.destacado))
+      .slice(0, 3);
     host.innerHTML = destacadas.map((i, n) => R.ipsCardHTML(i, { delay: n * 90 })).join("");
+    if (!destacadas.length) host.textContent = "Sin fichas vigentes.";
     U.initReveal(host);
   }
 
   /* ---------- Contadores ---------- */
   function renderContadores() {
-    const urg = D.ips.filter((i) => i.urgencias24).length;
+    const urg = D.ips.filter((i) => U.aprobado(i) && i.urgencias24).length;
     const rural = D.ips.filter((i) => i.zonaGrupo.startsWith("Rural") || i.zonaGrupo === "Itinerante").length;
     const map = {
       "#stat-ips": { n: D.ips.length, suf: "" },
       "#stat-servicios": { n: D.servicios.length, suf: "" },
-      "#stat-urgencias": { n: urg, suf: "/7" },
-      "#stat-rural": { n: rural, suf: "" }
+      "#stat-urgencias": { n: urg, suf: "" },
+      "#stat-rural": { n: rural, suf: "" },
     };
     for (const [sel, cfg] of Object.entries(map)) {
       const node = qs(sel);
-      if (node) { node.dataset.count = cfg.n; node.dataset.suffix = cfg.suf; node.textContent = "0"; }
+      if (node) {
+        node.dataset.count = cfg.n;
+        node.dataset.suffix = cfg.suf;
+        node.textContent = "0";
+      }
     }
     U.initCounters(); // vincula ahora que los valores reales están en data-count
   }
@@ -105,9 +99,12 @@
     const host = qs("#news-list");
     if (!host) return;
     const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-    host.innerHTML = D.avisos.slice(0, 4).map((a) => {
-      const d = new Date(a.fecha + "T12:00:00");
-      return `<a class="news-item reveal" href="proyecto.html">
+    host.innerHTML = D.avisos
+      .filter((a) => a.fecha <= U.fecha() && a.vence >= U.fecha())
+      .slice(0, 4)
+      .map((a) => {
+        const d = new Date(a.fecha + "T12:00:00");
+        return `<a class="news-item reveal" href="${esc(a.fuente)}">
         <div class="news-item__date">
           <span class="news-item__day">${String(d.getDate()).padStart(2, "0")}</span>
           <span class="news-item__month">${MESES[d.getMonth()]}</span>
@@ -118,7 +115,9 @@
         </div>
         <span class="badge badge--info news-item__cat">${svgIcon(a.icono, { size: 13 })} ${esc(a.categoria)}</span>
       </a>`;
-    }).join("");
+      })
+      .join("");
+    if (!host.children.length) host.textContent = "Sin avisos vigentes. Consulte las fuentes de cada ficha.";
     U.initReveal(host);
   }
 
@@ -126,7 +125,9 @@
   function renderFaqs() {
     const host = qs("#faq-list");
     if (!host) return;
-    host.innerHTML = D.faqs.map((f, idx) => `
+    host.innerHTML = D.faqs
+      .map(
+        (f, idx) => `
       <div class="acc-item">
         <button class="acc-trigger" aria-expanded="false" aria-controls="faq-p-${idx}" id="faq-t-${idx}">
           ${esc(f.q)}
@@ -135,7 +136,9 @@
         <div class="acc-panel" id="faq-p-${idx}" role="region" aria-labelledby="faq-t-${idx}">
           <div class="acc-panel__inner"><div class="acc-panel__content">${esc(f.a)}</div></div>
         </div>
-      </div>`).join("");
+      </div>`,
+      )
+      .join("");
   }
 
   /* ---------- Búsqueda del hero + chips rápidos ---------- */
@@ -145,7 +148,14 @@
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         const q = qs("#hero-search-input").value.trim();
-        location.href = q ? `servicios.html?q=${encodeURIComponent(q)}` : "servicios.html";
+        const guia = D.tramites.find(
+          (t) => U.normal(q).length > 2 && U.normal(t.titulo).includes(U.normal(q)),
+        );
+        if (guia) {
+          location.href = "tramites.html?id=" + guia.id;
+          return;
+        }
+        location.href = q ? "servicios.html#buscar=" + encodeURIComponent(q) : "servicios.html";
       });
     }
     qsa("[data-chip-serv]").forEach((chip) => {
@@ -157,3 +167,8 @@
 
   document.addEventListener("sb:ready", init);
 })();
+
+document.addEventListener("sb:ready", function () {
+  var mini = document.getElementById("stat-total-mini");
+  if (mini) mini.textContent = window.SBData.ips.length;
+});

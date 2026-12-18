@@ -46,7 +46,8 @@ for (const f of htmls) {
   for (const m of txt.matchAll(/(?:href|src)="([^"#][^"]*)"/g)) {
     let url = m[1].split("#")[0].split("?")[0];
     if (/^(https?:|mailto:|tel:|data:|javascript:|wa\.me|\/\/)/.test(url) || !url) continue;
-    const target = join(dirname(f), decodeURIComponent(url));
+    const base = txt.match(/<base href="([^"]+)"/)?.[1];
+    const target = join(dirname(f), base && url !== base ? base : "", decodeURIComponent(url));
     if (!existsSync(target)) errors.push(`${rel}: recurso inexistente → ${m[1]}`);
   }
   /* 3 · anchors internos */

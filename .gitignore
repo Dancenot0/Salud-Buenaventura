@@ -1,0 +1,9 @@
+node_modules/
+var/
+.env*
+*.sqlite*
+*.log
+__pycache__/
+test-results/
+*.tmp
+/salud-buenaventura-v2.zip

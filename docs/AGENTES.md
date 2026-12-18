@@ -1,3 +1,5 @@
+> Versión 2. Consulte el [README](../README.md) y las [pruebas vigentes](entrega/VALIDACION.md). El texto histórico describe las herramientas originales. El piloto utiliza Node.js 24.15 o posterior de la rama 24 y dependencias instaladas tanto en la raíz como en tools.
+
 # SUBAGENTES — Automatización del trabajo repetitivo
 
 Tres agentes ejecutables (`tools/*.mjs`, Node ≥ 18, cero dependencias en runtime)

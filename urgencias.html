@@ -7,10 +7,12 @@
   <meta name="description" content="Líneas de emergencia oficiales, rutas de atención por tipo de urgencia y puntos con servicio 24 horas en Buenaventura.">
   <meta name="theme-color" content="#F4F8F9">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script src="js/core/tema.js"></script>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css">
+  <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body data-page="urgencias">
 
@@ -26,6 +28,7 @@
   <div id="sb-header"></div>
 
   <main id="contenido" class="page-body">
+    <noscript><p class="container">Active JavaScript para consultar las fichas. <a class="link" href="urgencias.html">Ir a emergencias</a></p></noscript>
 
     <section class="page-head">
       <div class="container">
@@ -35,10 +38,10 @@
           <span aria-current="page">Urgencias</span>
         </nav>
         <p class="eyebrow reveal" style="margin-top:var(--sp-5);color:var(--c-danger)">Atención inmediata</p>
+        <a class="btn btn--danger btn--lg" href="tel:123">Llamar al 123</a>
         <h1 class="h1 display reveal" style="--d:60ms;font-size:var(--fs-h1)">Urgencias: a quién llamar y a dónde ir</h1>
         <p class="lead reveal" style="--d:120ms">
-          Líneas oficiales gratuitas, rutas de actuación por tipo de emergencia y los puntos del
-          Distrito con urgencias las 24 horas.
+          Orientación para contactar a las autoridades.
         </p>
 
         <div class="alert alert--danger reveal" style="--d:160ms;margin-top:var(--sp-6)">
@@ -56,8 +59,8 @@
     <section class="section section--tight" style="padding-top:0" aria-label="Líneas oficiales">
       <div class="container">
         <div class="section-head reveal">
-          <p class="eyebrow">Líneas oficiales · gratuitas · 24/7</p>
-          <h2 class="h2">Marque, lo atienden</h2>
+          <p class="eyebrow">Canales nacionales</p>
+          <h2 class="h2">Emergencias y atención al usuario</h2>
         </div>
         <div class="lines-grid" id="lineas-grid"></div>
       </div>
@@ -68,7 +71,7 @@
       <div class="container">
         <div class="section-head reveal">
           <p class="eyebrow">Rutas de atención</p>
-          <h2 class="h2">Qué hacer mientras llega la ayuda</h2>
+          <h2 class="h2">Cómo pedir ayuda</h2>
           <p class="lead" style="font-size:1.05rem">
             Guías rápidas para las emergencias más frecuentes en el Distrito, incluidas las propias
             del territorio pacífico como el ofidismo y el dengue.
@@ -85,7 +88,7 @@
           <p class="eyebrow">Red permanente</p>
           <h2 class="h2">Puntos con urgencias 24 horas</h2>
         </div>
-        <div class="ips-grid" id="puntos-24" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))"></div>
+        <div class="ips-grid" id="puntos-24" ></div>
       </div>
     </section>
   </main>
@@ -95,8 +98,10 @@
   <script src="js/core/iconos.js"></script>
   <script src="js/core/utils.js"></script>
   <script src="js/data/datos.js"></script>
+  <script src="js/core/catalogo.js"></script>
   <script src="js/core/render.js"></script>
   <script src="js/core/chrome.js"></script>
   <script src="js/pages/urgencias.js"></script>
+<script src="js/core/orientador.js"></script>
 </body>
 </html>
