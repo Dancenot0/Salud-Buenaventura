@@ -142,6 +142,8 @@ try {
   await dialog.locator("[data-copy]").click();
   await dialog.getByText("Enlace copiado").waitFor({ timeout: 3000 });
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), url);
+  await go("detalle.html?id=" + encodeURIComponent(ficha.id));
+  assert.equal(await page.locator("#acciones form").count(), 1);
   const guest = await browser.newPage({ viewport: { width: 320, height: 640 } });
   const requests = [];
   guest.on("pageerror", e => bad.push(String(e)));
