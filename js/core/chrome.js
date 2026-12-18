@@ -214,14 +214,15 @@
   async function boot() {
     const D = global.SBData;
     const admin = document.body.dataset.page === "admin";
-    const http = location.protocol.startsWith("http");
+    // GitHub Pages publica los archivos del sitio sin el servidor Node.
+    D.estatico = location.protocol === "file:" || location.hostname.endsWith(".github.io");
     D.compartida = !!qs("#detalle-root") && U.getParam("compartida") === "1";
     const endpoint = D.compartida
       ? "/api/fichas/" + encodeURIComponent(U.getParam("id") || "")
       : "/api/catalogo";
-    if (!D.compartida && !admin && http && "serviceWorker" in navigator)
+    if (!D.compartida && !admin && !D.estatico && "serviceWorker" in navigator)
       navigator.serviceWorker.register("/sw.js").catch(() => {});
-    if (http && !D.demo && !admin) {
+    if (!D.estatico && !D.demo && !admin) {
       try {
         const resp = await fetch(endpoint, { signal: AbortSignal.timeout(4000) });
         if (D.compartida && resp.status === 404) {
@@ -341,7 +342,7 @@
 })(window);
 
 document.addEventListener("sb:ready", async () => {
-  if (SBData.compartida || document.body.dataset.page === "admin") return;
+  if (SBData.estatico || SBData.compartida || document.body.dataset.page === "admin") return;
   const btn = document.createElement("button");
   btn.className = "btn btn--glass btn--sm cuenta-btn";
   btn.textContent = "Entrar";

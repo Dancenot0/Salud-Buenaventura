@@ -1,5 +1,5 @@
 document.addEventListener("sb:ready", () => {
-  if (SBData.compartida) return;
+  if (SBData.estatico || SBData.compartida) return;
   const D = SBData,
     U = SBUtils,
     host = U.qs("#acciones");

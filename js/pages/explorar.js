@@ -61,6 +61,10 @@
   async function openMap() {
     if (map) return;
     const btn = qs("#open-map");
+    if (SBData.estatico) {
+      qs("#map-status").textContent = "El mapa solo está disponible en la versión con servidor.";
+      return;
+    }
     btn.disabled = true;
     try {
       if (!window.L)
