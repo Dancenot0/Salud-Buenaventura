@@ -92,7 +92,8 @@ try {
   const auth = await p.context().cookies();
   const cookie = auth.map((x) => x.name + "=" + x.value).join(";");
   await p.context().setOffline(true);
-  await p.waitForTimeout(350);
+  // Esperar la recarga automática de Inicio antes de navegar a la agenda.
+  await p.waitForSelector('.is-ready .notice:has-text("Sin conexión · Copia")');
   await go("agenda.html");
   await p.waitForSelector('.notice:has-text("Sin conexión")');
   assert.match(await p.innerText("#visitas"), /Último registro/);
