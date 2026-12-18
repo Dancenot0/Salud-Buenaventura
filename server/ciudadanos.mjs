@@ -4,12 +4,11 @@ import { exigir } from "./validar.mjs";
 
 const google = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
 const token = () => randomBytes(32).toString("hex");
-const digest = value => createHash("sha256").update(value).digest("hex");
+const digest = (value) => createHash("sha256").update(value).digest("hex");
 
-export function ciudadanos(app, store, limite, clientId, keys = google) {
-  store.run("CREATE TABLE IF NOT EXISTS ciudadanos (identificador TEXT PRIMARY KEY, creado TEXT DEFAULT CURRENT_TIMESTAMP)");
+export function ciudadanos(app, store, limite, clientId, keys = google, secure = false) {
   const sesiones = new Map();
-  const opts = { httpOnly: true, sameSite: "strict", path: "/api/cuenta" };
+  const opts = { secure, httpOnly: true, sameSite: "strict", path: "/api/cuenta" };
   const ruta = "/api/cuenta";
   app.use(ruta, (req, res, next) => {
     for (const [id, s] of sesiones) if (s.fin <= Date.now()) sesiones.delete(id);
@@ -32,8 +31,12 @@ export function ciudadanos(app, store, limite, clientId, keys = google) {
     let p;
     try {
       const result = await jwtVerify(req.body.credential, keys, {
-        algorithms: ["RS256"], audience: clientId, issuer: ["accounts.google.com","https://accounts.google.com"],
-        requiredClaims: ["exp","sub","iat"], maxTokenAge: "5m", clockTolerance: 5
+        algorithms: ["RS256"],
+        audience: clientId,
+        issuer: ["accounts.google.com", "https://accounts.google.com"],
+        requiredClaims: ["exp", "sub", "iat"],
+        maxTokenAge: "5m",
+        clockTolerance: 5,
       });
       p = result.payload;
     } catch {
@@ -41,20 +44,29 @@ export function ciudadanos(app, store, limite, clientId, keys = google) {
     }
     exigir(p.nonce === digest(reto) && typeof p.sub === "string" && p.sub.length, "Acceso inválido", 401);
     const id = digest("google:" + p.sub);
-    store.run("INSERT OR IGNORE INTO ciudadanos(identificador) VALUES(?)", id);
+    await store.run("INSERT INTO ciudadanos(identificador) VALUES(?) ON CONFLICT DO NOTHING", id);
     sesiones.delete(req.cuenta);
-    const sid = token(), maxAge = 4 * 3600000;
-    sesiones.set(sid, { id, nombre: typeof p.given_name === "string" ? p.given_name.slice(0,60) : "", fin: Date.now()+maxAge });
-    res.clearCookie("reto", opts).cookie("ciudadano", sid, { ...opts, maxAge }).json({ok:true});
+    const sid = token(),
+      maxAge = 4 * 3600000;
+    sesiones.set(sid, {
+      id,
+      nombre: typeof p.given_name === "string" ? p.given_name.slice(0, 60) : "",
+      fin: Date.now() + maxAge,
+    });
+    res
+      .clearCookie("reto", opts)
+      .cookie("ciudadano", sid, { ...opts, maxAge })
+      .json({ ok: true });
   });
-  for (const accion of ["salir","eliminar"]) app.post(ruta + "/" + accion, (req, res) => {
-    const s = sesiones.get(req.cuenta);
-    if (accion === "eliminar") {
-      exigir(s, "Sesión vencida", 401);
-      store.run("DELETE FROM ciudadanos WHERE identificador=?", s.id);
-      for (const [k,v] of sesiones) if (v.id === s.id) sesiones.delete(k);
-    }
-    sesiones.delete(req.cuenta);
-    res.clearCookie("ciudadano", opts).clearCookie("reto", opts).json({ok:true});
-  });
+  for (const accion of ["salir", "eliminar"])
+    app.post(ruta + "/" + accion, async (req, res) => {
+      const s = sesiones.get(req.cuenta);
+      if (accion === "eliminar") {
+        exigir(s, "Sesión vencida", 401);
+        await store.run("DELETE FROM ciudadanos WHERE identificador=?", s.id);
+        for (const [k, v] of sesiones) if (v.id === s.id) sesiones.delete(k);
+      }
+      sesiones.delete(req.cuenta);
+      res.clearCookie("ciudadano", opts).clearCookie("reto", opts).json({ ok: true });
+    });
 }

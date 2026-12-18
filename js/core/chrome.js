@@ -224,7 +224,7 @@
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     if (!D.estatico && !D.demo && !admin) {
       try {
-        const resp = await fetch(endpoint, { signal: AbortSignal.timeout(4000) });
+        const resp = await fetch(endpoint, { signal: AbortSignal.timeout(location.hostname.endsWith(".onrender.com") ? 20000 : 4000) });
         if (D.compartida && resp.status === 404) {
           D.ips = [];
         } else {

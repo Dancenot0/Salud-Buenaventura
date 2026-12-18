@@ -77,7 +77,7 @@ document.addEventListener("sb:ready", () => {
         U.el(
           "p",
           { class: "tiny" },
-          "En el piloto local, el enlace solo abre en el equipo servidor. Para otros dispositivos configure una URL pública.",
+          D.publicUrl ? "Escanee para abrir la ficha sin iniciar sesión." : "En el piloto local, el enlace solo abre en el equipo servidor. Para otros dispositivos configure una URL pública.",
         ),
       );
       img.onerror = () => (box.textContent = "Código no disponible sin servidor.");

@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: salud-buenaventura
+    runtime: node
+    plan: free
+    region: virginia
+    branch: main
+    buildCommand: npm ci --omit=dev
+    startCommand: node server/app.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24.15.0"
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_SETUP_TOKEN
+        generateValue: true

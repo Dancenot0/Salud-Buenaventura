@@ -1,4 +1,4 @@
-import { DatabaseSync } from "node:sqlite";
+import { conectar } from "./conexion.mjs";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { exigir, tipos, validar, hoy } from "./validar.mjs";
@@ -12,65 +12,67 @@ const permitidos = {
   avisos: "titulo fecha extracto categoria",
   jornadas: "sede comunidad rio fecha situacion descripcion",
 };
-export function abrir(archivo) {
-  const db = new DatabaseSync(archivo);
-  db.exec("PRAGMA journal_mode=WAL;PRAGMA foreign_keys=ON;PRAGMA busy_timeout=3000");
-  const all = (s, ...a) => db.prepare(s).all(...a),
-    get = (s, ...a) => db.prepare(s).get(...a),
-    run = (s, ...a) => db.prepare(s).run(...a);
-  function transaccion(fn) {
-    db.exec("BEGIN IMMEDIATE");
-    try {
-      const result = fn();
-      db.exec("COMMIT");
-      return result;
-    } catch (e) {
-      db.exec("ROLLBACK");
-      throw e;
-    }
-  }
-  function guardar(tipo, id, accion, autor, datos) {
-    const v = run(
-      "INSERT INTO historial(tipo,id,accion,autor,datos) VALUES(?,?,?,?,?)",
+export async function abrir(archivo, databaseUrl) {
+  const db = conectar(archivo, databaseUrl);
+  async function guardar({ get, run }, tipo, id, accion, autor, datos) {
+    const { version: v } = await get(
+      "INSERT INTO historial(tipo,id,accion,autor,datos) VALUES(?,?,?,?,?) RETURNING version",
       tipo,
       id,
       accion,
       autor,
       JSON.stringify(datos),
-    ).lastInsertRowid;
-    run(
+    );
+    await run(
       "INSERT INTO registros(tipo,id,cabeza) VALUES(?,?,?) ON CONFLICT(tipo,id) DO UPDATE SET cabeza=excluded.cabeza",
       tipo,
       id,
       v,
     );
     if (accion !== "borrador")
-      run("UPDATE registros SET vigente=? WHERE tipo=? AND id=?", accion === "archivo" ? null : v, tipo, id);
+      await run(
+        "UPDATE registros SET vigente=? WHERE tipo=? AND id=?",
+        accion === "archivo" ? null : v,
+        tipo,
+        id,
+      );
     return v;
   }
-  if (!get("PRAGMA user_version").user_version)
-    transaccion(() => {
-      db.exec(read("001.sql"));
-      for (const tipo of tipos) for (const i of seed[tipo]) guardar(tipo, i.id, "base", "documentación", i);
+  try {
+    await db.transaction(async (tx) => {
+      await db.init(tx);
+      if (await tx.get("SELECT 1 FROM historial LIMIT 1")) return;
+      if (db.seed)
+        return db.seed(
+          tx,
+          tipos.flatMap((tipo) => seed[tipo].map((datos) => ({ tipo, datos }))),
+        );
+      for (const tipo of tipos)
+        for (const i of seed[tipo]) await guardar(tx, tipo, i.id, "base", "documentación", i);
     });
-  function catalogo() {
-    const cat = { version: get("SELECT max(version) v FROM historial WHERE accion!=?", "borrador").v };
-    for (const tipo of tipos)
-      cat[tipo] = all("SELECT datos FROM publicados WHERE tipo=? ORDER BY version", tipo).map((r) =>
-        JSON.parse(r.datos),
-      );
+  } catch (error) {
+    await db.close();
+    throw error;
+  }
+  async function catalogo(conn = db) {
+    const cat = Object.fromEntries(tipos.map((tipo) => [tipo, []]));
+    const rows = await conn.all(
+      "SELECT p.tipo,p.datos,v.version FROM (SELECT max(version) version FROM historial WHERE accion!='borrador') v LEFT JOIN publicados p ON 1=1 ORDER BY p.version",
+    );
+    cat.version = rows[0].version;
+    for (const row of rows) if (row.tipo) cat[row.tipo].push(JSON.parse(row.datos));
     return cat;
   }
   function cambiar({ tipo, id, accion, datos, version, origen }, user) {
-    return transaccion(() => {
+    return db.transaction(async (tx) => {
       exigir(tipos.includes(tipo) && typeof id === "string", "Tipo inválido");
-      const reg = get(
+      const reg = await tx.get(
         "SELECT r.*,h.accion,h.autor,h.datos FROM registros r JOIN historial h ON r.cabeza=h.version WHERE r.tipo=? AND r.id=?",
         tipo,
         id,
       );
       exigir((reg?.cabeza || 0) === version, "Hay cambios más recientes. Recargue el panel.", 409);
-      const cat = catalogo();
+      const cat = await catalogo(tx);
       const edit = ["borrador", "restaurar"].includes(accion);
       exigir(
         user.rol === "admin" || user.rol === (edit ? "editor" : "revisor"),
@@ -79,7 +81,7 @@ export function abrir(archivo) {
       );
       if (edit) {
         if (accion === "restaurar") {
-          const row = get(
+          const row = await tx.get(
             "SELECT datos FROM historial WHERE tipo=? AND id=? AND version=?",
             tipo,
             id,
@@ -103,7 +105,7 @@ export function abrir(archivo) {
           else if (k === "coords") exigir(value === null || Array.isArray(value), "Ubicación inválida");
           else exigir(typeof value === "string", "Valor de texto esperado");
         }
-        return guardar(tipo, id, "borrador", user.nombre, clean);
+        return guardar(tx, tipo, id, "borrador", user.nombre, clean);
       }
       exigir(reg, "Registro inexistente");
       if (accion === "archivo") {
@@ -112,7 +114,7 @@ export function abrir(archivo) {
           "El servicio está asignado a una sede",
         );
         exigir(!(tipo === "ips" && cat.jornadas.some((i) => i.sede === id)), "Archive primero sus jornadas");
-        return guardar(tipo, id, accion, user.nombre, JSON.parse(reg.datos));
+        return guardar(tx, tipo, id, accion, user.nombre, JSON.parse(reg.datos));
       }
       exigir(accion === "publicado" && reg.accion === "borrador", "Se necesita un borrador");
       exigir(reg.autor !== user.nombre, "Otra persona debe aprobar el borrador", 403);
@@ -132,8 +134,8 @@ export function abrir(archivo) {
       d.verificado = true;
       if (tipo === "servicios") d.icono = "hospital";
       if (tipo === "avisos") d.icono = "info";
-      return guardar(tipo, id, accion, user.nombre, d);
+      return guardar(tx, tipo, id, accion, user.nombre, d);
     });
   }
-  return { db, get, all, run, catalogo, cambiar };
+  return { ...db, catalogo, cambiar };
 }

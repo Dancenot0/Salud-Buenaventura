@@ -85,18 +85,14 @@ document.addEventListener("sb:ready", () => {
   const fields = `<div class="fields"><label>Usuario<input name="nombre" autocomplete="username" pattern="[a-z0-9_.]{3,40}" required></label>
  <label>Contraseña<input name="clave" type="password" minlength="12" maxlength="128" required></label></div>`;
   function login(setup) {
-    if (setup && !token) {
-      app.innerHTML =
-        '<p class="notice">La primera cuenta se crea desde el enlace privado de var/activar.txt en el equipo del servidor.</p>';
-      return;
-    }
-    app.innerHTML = `<form class="card stack"><h2 class="h3">${setup ? "Crear administrador local" : "Acceso del equipo"}</h2>
+    app.innerHTML = `<form class="card stack"><h2 class="h3">${setup ? "Crear administrador" : "Acceso del equipo"}</h2>
+   ${setup && !token ? '<label>Código privado de activación<input name="activacion" type="password" autocomplete="off" required></label><p>Use ADMIN_SETUP_TOKEN de Render o el enlace privado de var/activar.txt en local.</p>' : ""}
    <p>Use al menos 12 caracteres en la contraseña. El usuario admite minúsculas, números, punto y guion bajo.</p>${fields}
    <button class="btn btn--primary">${setup ? "Crear cuenta" : "Ingresar"}</button></form>`;
     app.querySelector("form").onsubmit = attempt(async (ev) => {
       const d = Object.fromEntries(new FormData(ev.target));
-      if (setup) await api("usuarios", { ...d, rol: "admin", activacion: token });
-      await api("login", d);
+      if (setup) await api("usuarios", { ...d, rol: "admin", activacion: token || d.activacion });
+      await api("login", { nombre: d.nombre, clave: d.clave });
       await start();
     });
   }

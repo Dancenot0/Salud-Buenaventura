@@ -2,6 +2,10 @@
 
 Piloto académico de orientación para el Distrito de Buenaventura. La consulta ciudadana es abierta. La edición exige una cuenta. No agenda citas, gestiona historias clínicas ni confirma cupos. Los datos iniciales son referencias parciales y ejemplos separados.
 
+## Publicación en internet
+
+[Guía de Render, Supabase y acceso con Google](docs/DESPLIEGUE.md). La plantilla [render.yaml](render.yaml) crea un servicio web gratuito.
+
 ## Inicio local
 
 En Windows, abra [Iniciar.cmd](Iniciar.cmd) y mantenga abierta la ventana. En el primer uso instalará las dependencias si faltan. Abra la dirección que aparece en la consola.

@@ -1,3 +1,4 @@
+import { databaseUrl } from "./database.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync } from "node:fs";
@@ -7,7 +8,7 @@ import { iniciar } from "../server/app.mjs";
 import { hoy } from "../server/validar.mjs";
 test("Flujo editorial, persistencia, aislamiento y reportes", async (t) => {
   const dir = mkdtempSync(join(tmpdir(), "sb-integration-"));
-  let s = await iniciar({ dir, port: 0 });
+  let s = await iniciar({ dir, port: 0, databaseUrl });
   t.after(() => s.close());
   async function api(path, body, cookie = "", status = 200) {
     const r = await fetch(s.origin + "/api/" + path, {
@@ -78,7 +79,7 @@ test("Flujo editorial, persistencia, aislamiento y reportes", async (t) => {
   const { codigo } = await api("reportes", { sede: id, campo: "horario" }, "", 201);
   await api("revision", { codigo, estado: "resuelto" }, rev);
   await s.close();
-  s = await iniciar({ dir, port: 0 });
+  s = await iniciar({ dir, port: 0, databaseUrl });
   assert.equal((await sede()).telefono, datos.telefono);
   rev = await login("revisor");
   await write("archivo", rev);
