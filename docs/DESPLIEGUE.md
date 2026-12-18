@@ -15,7 +15,7 @@ La dirección principal será la HTTPS que asigne Render. GitHub Pages seguirá 
 2. Revise que el plan indique un solo Web Service gratuito. Si Render solicita un nombre de Blueprint, puede usar `salud-buenaventura`.
 3. En **DATABASE_URL**, pegue la URI completa de Supabase. Confirme el despliegue. La [plantilla de Render](https://render.com/docs/infrastructure-as-code) configura Node, genera ADMIN_SETUP_TOKEN y obtiene la dirección de RENDER_EXTERNAL_URL.
 4. Espere a que el servicio figure como **Live**. Abra su dirección y luego `/api/catalogo`. Debe aparecer un documento JSON con las instituciones. La ruta `/healthz` solo confirma que el proceso está activo.
-5. Si falla la validación del certificado, descargue el certificado raíz del proyecto según la [guía TLS de Supabase](https://supabase.com/docs/guides/platform/ssl-enforcement), agregue el contenido PEM al servicio en **Environment → DATABASE_CA_CERT** y vuelva a desplegar. Mantenga la verificación TLS habilitada.
+5. El servidor ya incluye la raíz pública Supabase Root 2021 CA para el pooler. Si falla la validación del certificado, descargue el certificado raíz del proyecto según la [guía TLS de Supabase](https://supabase.com/docs/guides/platform/ssl-enforcement), agregue el contenido PEM al servicio en **Environment → DATABASE_CA_CERT** y vuelva a desplegar. Mantenga la verificación TLS habilitada.
 
 ## 3. Crear el administrador y probar reportes
 

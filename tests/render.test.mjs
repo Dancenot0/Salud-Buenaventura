@@ -1,3 +1,5 @@
+import { X509Certificate } from "node:crypto";
+import { tlsPostgres } from "../server/conexion.mjs";
 import { databaseUrl } from "./database.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -52,3 +54,14 @@ test(
     assert.match(r.headers["set-cookie"][0], /Secure/);
   },
 );
+
+test("La raíz oficial de Supabase se limita al pooler y conserva la verificación TLS", () => {
+  const config = tlsPostgres("aws-0-us-east-1.pooler.supabase.com", "");
+  assert.equal(config.rejectUnauthorized, true);
+  const ca = new X509Certificate(config.ca.at(-1));
+  assert.equal(ca.ca, true);
+  assert.equal(ca.fingerprint256, "80:70:25:AD:50:D4:ED:21:9D:2C:9C:7D:29:9C:00:4F:82:4E:B0:0C:F7:F6:5A:FE:F6:07:D0:7B:72:E6:CA:FA");
+  assert.ok(ca.verify(ca.publicKey));
+  assert.ok(Date.parse(ca.validTo) > Date.now());
+  assert.equal(tlsPostgres("pooler.supabase.com.example.org", "").ca, undefined);
+});

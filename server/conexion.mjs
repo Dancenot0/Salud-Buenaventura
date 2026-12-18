@@ -60,6 +60,14 @@ function queries(client) {
   };
 }
 
+// Certificado público distribuido por Supabase Studio para proyectos de producción.
+// https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt
+export function tlsPostgres(hostname, customCA = process.env.DATABASE_CA_CERT) {
+  const cert = customCA?.replaceAll("\\n", "\n") ||
+    (hostname.endsWith(".pooler.supabase.com") ? sql("supabase-ca.crt") : undefined);
+  return { rejectUnauthorized: true, ca: cert ? [...rootCertificates, cert] : undefined };
+}
+
 export function conectar(path, databaseUrl) {
   if (!databaseUrl) return sqlite(path);
   let url;
@@ -73,12 +81,11 @@ export function conectar(path, databaseUrl) {
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
   // Evitar que parámetros de la URI desactiven la validación TLS.
   url.search = "";
-  const cert = process.env.DATABASE_CA_CERT?.replaceAll("\\n", "\n");
   const pool = new pg.Pool({
     connectionString: url.href,
     max: 4,
     connectionTimeoutMillis: 12000,
-    ssl: local ? false : { rejectUnauthorized: true, ca: cert ? [...rootCertificates, cert] : undefined },
+    ssl: local ? false : tlsPostgres(url.hostname),
     onConnect: async (client) => {
       await client.query("SET search_path TO salud");
     },
